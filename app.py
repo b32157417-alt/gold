@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """ 
-GOLD BOT - Исправленная версия с правильной системой отзывов
-ИСПРАВЛЕННЫЕ КНОПКИ и ПОДТВЕРЖДЕНИЕ ЗАВЕРШЕНИЯ ЧАТА
+GOLD BOT - ИСПРАВЛЕННАЯ ВЕРСИЯ
+✅ Все кнопки работают
+✅ Telegram Premium полностью исправлен
+✅ Подтверждение завершения чата
 """
 
 import asyncio
@@ -72,14 +74,14 @@ TON_WALLET = "UQCgVleFGU6aQUSyJ-8XNh52Igy9SBhq5jhEMK3PwDFvc0n8"
 
 # ===================== TELEGRAM PREMIUM ПАКЕТЫ =====================
 PREMIUM_WITH_LOGIN = {
-    "⭐ 1 месяц - 50,000 сум": {"price": 50000, "period": "1 месяц"},
-    "⭐ 12 месяцев - 375,990 сум": {"price": 375990, "period": "12 месяцев"}
+    "⭐ 1 месяц - 50,000 сум": {"price": 50000, "period": "1 месяц", "display": "⭐ 1 месяц - 50,000 сум"},
+    "⭐ 12 месяцев - 375,990 сум": {"price": 375990, "period": "12 месяцев", "display": "⭐ 12 месяцев - 375,990 сум"}
 }
 
 PREMIUM_GIFT = {
-    "🎁 3 месяца - 170,000 сум": {"price": 170000, "period": "3 месяца"},
-    "🎁 6 месяцев - 230,000 сум": {"price": 230000, "period": "6 месяцев"},
-    "🎁 12 месяцев - 400,000 сум": {"price": 400000, "period": "12 месяцев"}
+    "🎁 3 месяца - 170,000 сум": {"price": 170000, "period": "3 месяца", "display": "🎁 3 месяца - 170,000 сум"},
+    "🎁 6 месяцев - 230,000 сум": {"price": 230000, "period": "6 месяцев", "display": "🎁 6 месяцев - 230,000 сум"},
+    "🎁 12 месяцев - 400,000 сум": {"price": 400000, "period": "12 месяцев", "display": "🎁 12 месяцев - 400,000 сум"}
 }
 
 # ===================== ФАЙЛЫ =====================
@@ -138,7 +140,7 @@ class UserStates(StatesGroup):
     
     # Чат
     chatting = State()
-    waiting_chat_end_confirm = State()  # Для подтверждения завершения чата
+    waiting_chat_end_confirm = State()
 
 # ===================== ИНИЦИАЛИЗАЦИЯ =====================
 bot = Bot(token=BOT_TOKEN)
@@ -404,11 +406,10 @@ def get_admin_start_chat_keyboard(order_id):
 async def start_cmd(message: types.Message):
     user_id = str(message.from_user.id)
     
-    # Проверяем, не в чате ли пользователь
     if user_id in active_chats:
         await message.answer(
             "💬 **Вы находитесь в активном чате с администратором!**\n\n"
-            "Вы можете только отправлять сообщения. Для завершения чата обратитесь к администратору.",
+            "Вы можете только отправлять сообщения.",
             parse_mode="Markdown",
             reply_markup=get_chat_keyboard()
         )
@@ -448,11 +449,9 @@ async def start_cmd(message: types.Message):
 async def show_balance(message: types.Message):
     user_id = str(message.from_user.id)
     
-    # Проверяем, не в чате ли пользователь
     if user_id in active_chats:
         await message.answer(
-            "❌ Во время чата с администратором нельзя использовать команды.\n"
-            "Вы можете только отправлять сообщения.",
+            "❌ Во время чата с администратором нельзя использовать команды.",
             reply_markup=get_chat_keyboard()
         )
         return
@@ -465,11 +464,9 @@ async def show_balance(message: types.Message):
 async def withdraw_start(message: types.Message, state: FSMContext):
     user_id = str(message.from_user.id)
     
-    # Проверяем, не в чате ли пользователь
     if user_id in active_chats:
         await message.answer(
-            "❌ Во время чата с администратором нельзя использовать команды.\n"
-            "Вы можете только отправлять сообщения.",
+            "❌ Во время чата с администратором нельзя использовать команды.",
             reply_markup=get_chat_keyboard()
         )
         return
@@ -498,11 +495,9 @@ async def withdraw_start(message: types.Message, state: FSMContext):
 async def support_cmd(message: types.Message):
     user_id = str(message.from_user.id)
     
-    # Проверяем, не в чате ли пользователь
     if user_id in active_chats:
         await message.answer(
-            "❌ Во время чата с администратором нельзя использовать команды.\n"
-            "Вы можете только отправлять сообщения.",
+            "❌ Во время чата с администратором нельзя использовать команды.",
             reply_markup=get_chat_keyboard()
         )
         return
@@ -536,11 +531,9 @@ async def support_cmd(message: types.Message):
 async def my_orders_cmd(message: types.Message):
     user_id = str(message.from_user.id)
     
-    # Проверяем, не в чате ли пользователь
     if user_id in active_chats:
         await message.answer(
-            "❌ Во время чата с администратором нельзя использовать команды.\n"
-            "Вы можете только отправлять сообщения.",
+            "❌ Во время чата с администратором нельзя использовать команды.",
             reply_markup=get_chat_keyboard()
         )
         return
@@ -548,64 +541,39 @@ async def my_orders_cmd(message: types.Message):
     orders_text = "📋 **Ваши заказы:**\n\n"
     has_orders = False
     
-    # Вывод голды
     for withdrawal_id, withdrawal in withdrawals.items():
         if withdrawal['user_id'] == user_id:
             has_orders = True
             status_emoji = {
-                "pending": "⏳",
-                "admin_buying": "🛒",
-                "skin_sent_to_buyer": "📸",
-                "awaiting_admin_purchase": "📋",
-                "completed": "✅",
-                "rejected": "❌"
+                "pending": "⏳", "admin_buying": "🛒", "skin_sent_to_buyer": "📸",
+                "awaiting_admin_purchase": "📋", "completed": "✅", "rejected": "❌"
             }.get(withdrawal['status'], "❓")
-            
-            orders_text += f"{status_emoji} **Вывод голды**\n"
-            orders_text += f"💰 {withdrawal['amount']} голды\n"
-            orders_text += f"📅 {withdrawal['created_at']}\n"
-            orders_text += f"📋 ID: `{withdrawal_id}`\n\n"
+            orders_text += f"{status_emoji} **Вывод голды**\n💰 {withdrawal['amount']} голды\n📅 {withdrawal['created_at']}\n📋 ID: `{withdrawal_id}`\n\n"
     
-    # Покупка голды
     for order_id, order in orders_gold.items():
         if order['user_id'] == user_id:
             has_orders = True
             status_emoji = "✅" if order['status'] == 'completed' else "⏳" if order['status'] == 'pending' else "❌"
-            orders_text += f"{status_emoji} **Покупка голды**\n"
-            orders_text += f"💰 {order['gold_amount']} голды\n"
-            orders_text += f"📅 {order['created_at']}\n"
-            orders_text += f"📋 ID: `{order_id}`\n\n"
+            orders_text += f"{status_emoji} **Покупка голды**\n💰 {order['gold_amount']} голды\n📅 {order['created_at']}\n📋 ID: `{order_id}`\n\n"
     
-    # Покупка BP
     for order_id, order in orders_bp.items():
         if order['user_id'] == user_id:
             has_orders = True
             status_emoji = "✅" if order['status'] == 'completed' else "⏳" if order['status'] == 'pending' else "❌"
-            orders_text += f"{status_emoji} **Покупка BP**\n"
-            orders_text += f"🎮 {order['bp_package']}\n"
-            orders_text += f"📅 {order['created_at']}\n"
-            orders_text += f"📋 ID: `{order_id}`\n\n"
+            orders_text += f"{status_emoji} **Покупка BP**\n🎮 {order['bp_package']}\n📅 {order['created_at']}\n📋 ID: `{order_id}`\n\n"
     
-    # Покупка Stars
     for order_id, order in orders_stars.items():
         if order['user_id'] == user_id:
             has_orders = True
             status_emoji = "✅" if order['status'] == 'completed' else "⏳" if order['status'] == 'pending' else "❌"
-            orders_text += f"{status_emoji} **Покупка Stars**\n"
-            orders_text += f"⭐️ {order['stars_package']}\n"
-            orders_text += f"📅 {order['created_at']}\n"
-            orders_text += f"📋 ID: `{order_id}`\n\n"
+            orders_text += f"{status_emoji} **Покупка Stars**\n⭐️ {order['stars_package']}\n📅 {order['created_at']}\n📋 ID: `{order_id}`\n\n"
     
-    # Покупка Premium
     for order_id, order in orders_subs.items():
         if order['user_id'] == user_id:
             has_orders = True
             status_emoji = "✅" if order['status'] == 'completed' else "⏳" if order['status'] == 'pending' else "❌"
             sub_type_ru = "Со входом" if order['sub_type'] == "with_login" else "Подарочная"
-            orders_text += f"{status_emoji} **Telegram Premium**\n"
-            orders_text += f"📅 {sub_type_ru}, {order['sub_period']}\n"
-            orders_text += f"📅 {order['created_at']}\n"
-            orders_text += f"📋 ID: `{order_id}`\n\n"
+            orders_text += f"{status_emoji} **Telegram Premium**\n📅 {sub_type_ru}, {order['sub_period']}\n📅 {order['created_at']}\n📋 ID: `{order_id}`\n\n"
     
     if not has_orders:
         orders_text = "📭 **У вас нет заказов**"
@@ -617,11 +585,9 @@ async def my_orders_cmd(message: types.Message):
 async def buy_gold_start(message: types.Message, state: FSMContext):
     user_id = str(message.from_user.id)
     
-    # Проверяем, не в чате ли пользователь
     if user_id in active_chats:
         await message.answer(
-            "❌ Во время чата с администратором нельзя использовать команды.\n"
-            "Вы можете только отправлять сообщения.",
+            "❌ Во время чата с администратором нельзя использовать команды.",
             reply_markup=get_chat_keyboard()
         )
         return
@@ -672,11 +638,9 @@ async def process_gold_amount(message: types.Message, state: FSMContext):
 async def buy_bp_start(message: types.Message, state: FSMContext):
     user_id = str(message.from_user.id)
     
-    # Проверяем, не в чате ли пользователь
     if user_id in active_chats:
         await message.answer(
-            "❌ Во время чата с администратором нельзя использовать команды.\n"
-            "Вы можете только отправлять сообщения.",
+            "❌ Во время чата с администратором нельзя использовать команды.",
             reply_markup=get_chat_keyboard()
         )
         return
@@ -752,11 +716,9 @@ async def process_bp_id(message: types.Message, state: FSMContext):
 async def buy_stars_start(message: types.Message, state: FSMContext):
     user_id = str(message.from_user.id)
     
-    # Проверяем, не в чате ли пользователь
     if user_id in active_chats:
         await message.answer(
-            "❌ Во время чата с администратором нельзя использовать команды.\n"
-            "Вы можете только отправлять сообщения.",
+            "❌ Во время чата с администратором нельзя использовать команды.",
             reply_markup=get_chat_keyboard()
         )
         return
@@ -831,16 +793,14 @@ async def process_stars_username(message: types.Message, state: FSMContext):
         reply_markup=get_payment_keyboard()
     )
 
-# ===================== TELEGRAM PREMIUM =====================
+# ===================== TELEGRAM PREMIUM - ИСПРАВЛЕНО =====================
 @dp.message(F.text == "📅 Telegram Premium")
 async def buy_premium_start(message: types.Message, state: FSMContext):
     user_id = str(message.from_user.id)
     
-    # Проверяем, не в чате ли пользователь
     if user_id in active_chats:
         await message.answer(
-            "❌ Во время чата с администратором нельзя использовать команды.\n"
-            "Вы можете только отправлять сообщения.",
+            "❌ Во время чата с администратором нельзя использовать команды.",
             reply_markup=get_chat_keyboard()
         )
         return
@@ -884,6 +844,282 @@ async def process_premium_type(message: types.Message, state: FSMContext):
         await state.set_state(UserStates.waiting_sub_choice)
     else:
         await message.answer("❌ Пожалуйста, выберите тип подписки из списка")
+
+@dp.message(UserStates.waiting_sub_choice, F.text)
+async def process_premium_choice(message: types.Message, state: FSMContext):
+    """Обработка выбора срока подписки"""
+    if message.text == "❌ Отмена":
+        await state.clear()
+        await message.answer("❌ Отменено", reply_markup=get_main_keyboard())
+        return
+    
+    data = await state.get_data()
+    sub_type = data.get('sub_type')
+    
+    # Проверяем для типа "со входом"
+    if sub_type == "with_login":
+        if message.text in PREMIUM_WITH_LOGIN:
+            package = PREMIUM_WITH_LOGIN[message.text]
+            price = package["price"]
+            period = package["period"]
+            
+            await state.update_data(
+                sub_period=period,
+                sub_price=price
+            )
+            
+            ton_total, ton_rate = await calculate_ton_price(price)
+            await state.update_data(ton_total=ton_total, ton_rate=ton_rate)
+            
+            await message.answer(
+                "📱 **Введите номер телефона**\n\n"
+                "Номер, к которому привязан Telegram аккаунт\n\n"
+                "📌 Формат: +998901234567\n\n"
+                "👇 Введите номер:",
+                parse_mode="Markdown",
+                reply_markup=get_cancel_keyboard()
+            )
+            await state.set_state(UserStates.waiting_sub_phone)
+        else:
+            await message.answer("❌ Выберите срок из списка")
+            return
+    
+    # Проверяем для подарочного типа
+    elif sub_type == "gift":
+        if message.text in PREMIUM_GIFT:
+            package = PREMIUM_GIFT[message.text]
+            price = package["price"]
+            period = package["period"]
+            
+            await state.update_data(
+                sub_period=period,
+                sub_price=price
+            )
+            
+            ton_total, ton_rate = await calculate_ton_price(price)
+            await state.update_data(ton_total=ton_total, ton_rate=ton_rate)
+            
+            await message.answer(
+                "👤 **Введите юзернейм получателя**\n\n"
+                "Пример: @username\n\n"
+                "Подарочная ссылка будет отправлена этому пользователю",
+                parse_mode="Markdown",
+                reply_markup=get_cancel_keyboard()
+            )
+            await state.set_state(UserStates.waiting_sub_username)
+        else:
+            await message.answer("❌ Выберите срок из списка")
+            return
+
+# ========== TELEGRAM PREMIUM СО ВХОДОМ ==========
+@dp.message(UserStates.waiting_sub_phone, F.text)
+async def process_premium_phone(message: types.Message, state: FSMContext):
+    if message.text == "❌ Отмена":
+        await state.clear()
+        await message.answer("❌ Отменено", reply_markup=get_main_keyboard())
+        return
+    
+    phone = message.text.strip()
+    
+    if not phone.startswith('+'):
+        await message.answer(
+            "❌ **Неверный формат номера!**\n\n"
+            "Номер должен начинаться с +\n"
+            "Пример: +998901234567\n\n"
+            "🔄 Попробуйте снова:",
+            parse_mode="Markdown"
+        )
+        return
+    
+    await state.update_data(phone_number=phone)
+    
+    await message.answer(
+        f"📱 **Подтвердите номер**\n\n"
+        f"Вы ввели: `{phone}`\n\n"
+        f"✅ Это правильный номер?",
+        parse_mode="Markdown",
+        reply_markup=get_phone_confirm_keyboard()
+    )
+    await state.set_state(UserStates.waiting_sub_phone_confirm)
+
+@dp.message(UserStates.waiting_sub_phone_confirm, F.text)
+async def process_premium_phone_confirm(message: types.Message, state: FSMContext):
+    if message.text == "❌ Отмена":
+        await state.clear()
+        await message.answer("❌ Отменено", reply_markup=get_main_keyboard())
+        return
+    
+    if message.text == "❌ Нет, изменить номер":
+        await message.answer(
+            "📱 **Введите номер заново**\n\n"
+            "Формат: +998901234567",
+            parse_mode="Markdown",
+            reply_markup=get_cancel_keyboard()
+        )
+        await state.set_state(UserStates.waiting_sub_phone)
+        return
+    
+    if message.text == "✅ Да, это мой номер":
+        await message.answer(
+            "🔐 **Облачный пароль**\n\n"
+            "У вас установлен **облачный пароль** в Telegram?\n\n"
+            "• Если **ДА** — нажмите «Есть облачный пароль»\n"
+            "• Если **НЕТ** — нажмите «Нет облачного пароля»",
+            parse_mode="Markdown",
+            reply_markup=get_cloud_password_keyboard()
+        )
+        await state.set_state(UserStates.waiting_sub_cloud_password)
+    else:
+        await message.answer("❌ Пожалуйста, выберите один из вариантов")
+
+@dp.message(UserStates.waiting_sub_cloud_password, F.text)
+async def process_premium_cloud_password(message: types.Message, state: FSMContext):
+    if message.text == "❌ Отмена":
+        await state.clear()
+        await message.answer("❌ Отменено", reply_markup=get_main_keyboard())
+        return
+    
+    if message.text == "🔐 Есть облачный пароль":
+        await state.update_data(has_cloud_password=True)
+        await message.answer(
+            "🔐 **Введите облачный пароль**\n\n"
+            "Пожалуйста, напишите ваш облачный пароль одним сообщением",
+            parse_mode="Markdown",
+            reply_markup=get_cancel_keyboard()
+        )
+        await state.set_state(UserStates.waiting_sub_cloud_password_input)
+        
+    elif message.text == "🚫 Нет облачного пароля":
+        await state.update_data(has_cloud_password=False, cloud_password=None)
+        await show_premium_payment(message, state)
+    else:
+        await message.answer("❌ Пожалуйста, выберите один из вариантов")
+
+@dp.message(UserStates.waiting_sub_cloud_password_input, F.text)
+async def process_premium_cloud_password_input(message: types.Message, state: FSMContext):
+    if message.text == "❌ Отмена":
+        await state.clear()
+        await message.answer("❌ Отменено", reply_markup=get_main_keyboard())
+        return
+    
+    password = message.text.strip()
+    if len(password) < 4:
+        await message.answer(
+            "❌ Пароль слишком короткий!\n\n"
+            "Введите облачный пароль еще раз:",
+            parse_mode="Markdown"
+        )
+        return
+    
+    await state.update_data(cloud_password=password)
+    
+    await message.answer(
+        f"🔐 **Подтвердите пароль**\n\n"
+        f"Пароль сохранен.\n\n"
+        f"✅ Это правильный пароль?",
+        parse_mode="Markdown",
+        reply_markup=get_cloud_password_confirm_keyboard()
+    )
+    await state.set_state(UserStates.waiting_sub_cloud_password_confirm)
+
+@dp.message(UserStates.waiting_sub_cloud_password_confirm, F.text)
+async def process_premium_cloud_password_confirm(message: types.Message, state: FSMContext):
+    if message.text == "❌ Отмена":
+        await state.clear()
+        await message.answer("❌ Отменено", reply_markup=get_main_keyboard())
+        return
+    
+    if message.text == "❌ Нет, изменить пароль":
+        await message.answer(
+            "🔐 **Введите облачный пароль заново**",
+            parse_mode="Markdown",
+            reply_markup=get_cancel_keyboard()
+        )
+        await state.set_state(UserStates.waiting_sub_cloud_password_input)
+        return
+    
+    if message.text == "✅ Да, это правильный пароль":
+        await show_premium_payment(message, state)
+    else:
+        await message.answer("❌ Пожалуйста, выберите один из вариантов")
+
+# ========== TELEGRAM PREMIUM ПОДАРОЧНАЯ ==========
+@dp.message(UserStates.waiting_sub_username, F.text)
+async def process_premium_username(message: types.Message, state: FSMContext):
+    if message.text == "❌ Отмена":
+        await state.clear()
+        await message.answer("❌ Отменено", reply_markup=get_main_keyboard())
+        return
+    
+    username = message.text.strip()
+    if not username.startswith('@'):
+        username = f"@{username}"
+    
+    await state.update_data(gift_recipient=username)
+    
+    await message.answer(
+        f"👤 **Подтвердите получателя**\n\n"
+        f"Вы указали: {username}\n\n"
+        f"✅ Это правильный username?",
+        parse_mode="Markdown",
+        reply_markup=get_username_confirm_keyboard()
+    )
+    await state.set_state(UserStates.waiting_sub_username_confirm)
+
+@dp.message(UserStates.waiting_sub_username_confirm, F.text)
+async def process_premium_username_confirm(message: types.Message, state: FSMContext):
+    if message.text == "❌ Отмена":
+        await state.clear()
+        await message.answer("❌ Отменено", reply_markup=get_main_keyboard())
+        return
+    
+    if message.text == "❌ Изменить получателя":
+        await message.answer(
+            "👤 **Введите юзернейм заново**\n\n"
+            "Пример: @username",
+            parse_mode="Markdown",
+            reply_markup=get_cancel_keyboard()
+        )
+        await state.set_state(UserStates.waiting_sub_username)
+        return
+    
+    if message.text == "✅ Да, верно":
+        await show_premium_payment(message, state)
+    else:
+        await message.answer("❌ Пожалуйста, выберите один из вариантов")
+
+async def show_premium_payment(message: types.Message, state: FSMContext):
+    """Показывает информацию об оплате для Premium"""
+    try:
+        data = await state.get_data()
+        sub_type = data.get('sub_type')
+        
+        if sub_type == "with_login":
+            details = f"Тип: Со входом в аккаунт\nСрок: {data['sub_period']}\n📞 Телефон: {data['phone_number']}"
+            if data.get('has_cloud_password') and data.get('cloud_password'):
+                details += f"\n🔐 Облачный пароль: {data['cloud_password']}"
+            else:
+                details += f"\n🔐 Облачный пароль: отсутствует"
+        else:
+            details = f"Тип: Подарочная\nСрок: {data['sub_period']}\n👤 Получатель: {data['gift_recipient']}"
+        
+        await state.update_data(
+            order_type="sub",
+            sub_details=details
+        )
+        
+        await message.answer(
+            f"📅 **Telegram Premium**\n\n"
+            f"{details}\n\n"
+            f"💰 **Цена: {data['sub_price']:,} сум**\n\n"
+            f"Выберите способ оплаты:",
+            parse_mode="Markdown",
+            reply_markup=get_payment_keyboard()
+        )
+    except Exception as e:
+        logger.error(f"Ошибка в show_premium_payment: {e}")
+        await message.answer("❌ Ошибка данных заказа. Начните заново.")
+        await state.clear()
 
 # ===================== ОПЛАТА =====================
 @dp.callback_query(F.data == "pay_humo")
@@ -1001,7 +1237,242 @@ async def cancel_payment(callback: types.CallbackQuery, state: FSMContext):
     await callback.message.answer("❌ Отменено", reply_markup=get_main_keyboard())
     await callback.answer()
 
-# ===================== АДМИН: ЧАТ ДЛЯ PREMIUM =====================
+# ===================== ОБРАБОТКА ЧЕКОВ =====================
+@dp.message(UserStates.waiting_gold_receipt, F.photo)
+async def process_receipt(message: types.Message, state: FSMContext):
+    user_id = str(message.from_user.id)
+    try:
+        data = await state.get_data()
+        order_type = data.get('order_type')
+        
+        if not data or not order_type:
+            await message.answer("❌ Ошибка данных. Начните заново.")
+            await state.clear()
+            return
+        
+        if order_type == "gold":
+            await process_gold_receipt(message, state, user_id, data)
+        elif order_type == "bp":
+            await process_bp_receipt(message, state, user_id, data)
+        elif order_type == "stars":
+            await process_stars_receipt(message, state, user_id, data)
+        elif order_type == "sub":
+            await process_sub_receipt(message, state, user_id, data)
+        else:
+            await message.answer("❌ Ошибка данных")
+            await state.clear()
+    except Exception as e:
+        logger.error(f"Ошибка в process_receipt: {e}")
+        await message.answer("❌ Произошла ошибка при обработке чека")
+        await state.clear()
+
+async def process_gold_receipt(message: types.Message, state: FSMContext, user_id: str, data: dict):
+    try:
+        order_id = datetime.now().strftime("G%Y%m%d%H%M%S")
+        
+        orders_gold[order_id] = {
+            "order_id": order_id,
+            "user_id": user_id,
+            "user_name": message.from_user.full_name,
+            "username": f"@{message.from_user.username}" if message.from_user.username else "Нет username",
+            "amount_sums": data['amount_sums'],
+            "gold_amount": data['gold_amount'],
+            "status": "pending",
+            "receipt_photo_id": message.photo[-1].file_id,
+            "created_at": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+            "order_type": "gold"
+        }
+        save_data(orders_gold, ORDERS_GOLD_FILE)
+        
+        await message.answer(
+            "✅ Чек получен! ⏳\nОжидайте подтверждения администратора",
+            reply_markup=get_main_keyboard()
+        )
+        
+        await notify_admin_about_order(order_id, "gold")
+        await state.clear()
+    except Exception as e:
+        logger.error(f"Ошибка в process_gold_receipt: {e}")
+        await message.answer("❌ Ошибка при сохранении заказа")
+
+async def process_bp_receipt(message: types.Message, state: FSMContext, user_id: str, data: dict):
+    try:
+        order_id = datetime.now().strftime("B%Y%m%d%H%M%S")
+        
+        orders_bp[order_id] = {
+            "order_id": order_id,
+            "user_id": user_id,
+            "user_name": message.from_user.full_name,
+            "username": f"@{message.from_user.username}" if message.from_user.username else "Нет username",
+            "bp_package": data['bp_package'],
+            "price": data['bp_price'],
+            "game_id": data.get('game_id', 'не указан'),
+            "status": "pending",
+            "receipt_photo_id": message.photo[-1].file_id,
+            "created_at": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+            "order_type": "bp"
+        }
+        save_data(orders_bp, ORDERS_BP_FILE)
+        
+        await message.answer(
+            "✅ Чек получен! ⏳\nОжидайте подтверждения администратора",
+            reply_markup=get_main_keyboard()
+        )
+        
+        await notify_admin_about_order(order_id, "bp")
+        await state.clear()
+    except Exception as e:
+        logger.error(f"Ошибка в process_bp_receipt: {e}")
+        await message.answer("❌ Ошибка при сохранении заказа")
+
+async def process_stars_receipt(message: types.Message, state: FSMContext, user_id: str, data: dict):
+    try:
+        order_id = datetime.now().strftime("S%Y%m%d%H%M%S")
+        
+        orders_stars[order_id] = {
+            "order_id": order_id,
+            "user_id": user_id,
+            "user_name": message.from_user.full_name,
+            "username": f"@{message.from_user.username}" if message.from_user.username else "Нет username",
+            "stars_package": data['stars_package'],
+            "price": data['stars_price'],
+            "recipient": data.get('stars_recipient', 'не указан'),
+            "status": "pending",
+            "receipt_photo_id": message.photo[-1].file_id,
+            "created_at": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+            "order_type": "stars"
+        }
+        save_data(orders_stars, ORDERS_STARS_FILE)
+        
+        await message.answer(
+            "✅ Чек получен! ⏳\nОжидайте подтверждения администратора",
+            reply_markup=get_main_keyboard()
+        )
+        
+        await notify_admin_about_order(order_id, "stars")
+        await state.clear()
+    except Exception as e:
+        logger.error(f"Ошибка в process_stars_receipt: {e}")
+        await message.answer("❌ Ошибка при сохранении заказа")
+
+async def process_sub_receipt(message: types.Message, state: FSMContext, user_id: str, data: dict):
+    try:
+        order_id = datetime.now().strftime("P%Y%m%d%H%M%S")
+        
+        order_data = {
+            "order_id": order_id,
+            "user_id": user_id,
+            "user_name": message.from_user.full_name,
+            "username": f"@{message.from_user.username}" if message.from_user.username else "Нет username",
+            "sub_type": data['sub_type'],
+            "sub_period": data['sub_period'],
+            "price": data['sub_price'],
+            "status": "pending",
+            "receipt_photo_id": message.photo[-1].file_id,
+            "created_at": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+            "order_type": "sub"
+        }
+        
+        if data['sub_type'] == "with_login":
+            order_data["phone_number"] = data.get('phone_number', 'не указан')
+            order_data["has_cloud_password"] = data.get('has_cloud_password', False)
+            order_data["cloud_password"] = data.get('cloud_password')
+        else:
+            order_data["recipient"] = data.get('gift_recipient', 'не указан')
+        
+        orders_subs[order_id] = order_data
+        save_data(orders_subs, ORDERS_SUBS_FILE)
+        
+        await message.answer(
+            "✅ Чек получен! ⏳\nОжидайте подтверждения администратора",
+            reply_markup=get_main_keyboard()
+        )
+        
+        await notify_admin_about_order(order_id, "sub")
+        await state.clear()
+    except Exception as e:
+        logger.error(f"Ошибка в process_sub_receipt: {e}")
+        await message.answer("❌ Ошибка при сохранении заказа")
+
+# ===================== УВЕДОМЛЕНИЕ АДМИНА =====================
+async def notify_admin_about_order(order_id: str, order_type: str):
+    try:
+        if order_type == "gold":
+            order = orders_gold.get(order_id)
+            if not order:
+                return
+            emoji = "🟡"
+            product_info = f"Голда: {order['gold_amount']} голды\nСумма: {order['amount_sums']:,} сум"
+        elif order_type == "bp":
+            order = orders_bp.get(order_id)
+            if not order:
+                return
+            emoji = "🎫"
+            product_info = f"Пакет: {order['bp_package']}\nЦена: {order['price']:,} сум\nID игры: {order.get('game_id', 'не указан')}"
+        elif order_type == "stars":
+            order = orders_stars.get(order_id)
+            if not order:
+                return
+            emoji = "⭐️"
+            product_info = f"Пакет: {order['stars_package']}\nЦена: {order['price']:,} сум\nПолучатель: {order.get('recipient', 'не указан')}"
+        elif order_type == "sub":
+            order = orders_subs.get(order_id)
+            if not order:
+                return
+            emoji = "📅"
+            sub_type_ru = "Со входом" if order['sub_type'] == "with_login" else "Подарочная"
+            product_info = f"Тип: {sub_type_ru}\nСрок: {order['sub_period']}\nЦена: {order['price']:,} сум"
+            
+            if order['sub_type'] == "with_login":
+                product_info += f"\n📞 Телефон: {order.get('phone_number', 'не указан')}"
+                if order.get('has_cloud_password') and order.get('cloud_password'):
+                    product_info += f"\n🔐 Облачный пароль: {order['cloud_password']}"
+                else:
+                    product_info += f"\n🔐 Облачный пароль: отсутствует"
+            else:
+                product_info += f"\n👤 Получатель: {order.get('recipient', 'не указан')}"
+        else:
+            return
+        
+        admin_text = f"""
+{emoji} **НОВЫЙ ЗАКАЗ!**
+
+**📊 Информация:**
+📋 ID: `{order_id}`
+📦 Тип: {order_type}
+👤 Пользователь: {order['user_name']}
+📱 Username: {order['username']}
+🆔 ID: `{order['user_id']}`
+
+**📦 Детали заказа:**
+{product_info}
+
+⏰ Время: {order['created_at']}
+"""
+        
+        keyboard = None
+        if order_type == "sub":
+            keyboard = get_admin_start_chat_keyboard(order_id)
+        else:
+            keyboard = get_admin_order_keyboard(order_id, order_type)
+        
+        await bot.send_message(
+            ADMIN_ID,
+            admin_text,
+            parse_mode="Markdown",
+            reply_markup=keyboard
+        )
+        
+        await bot.send_photo(
+            ADMIN_ID,
+            photo=order['receipt_photo_id'],
+            caption=f"📸 Чек для заказа `{order_id}`",
+            parse_mode="Markdown"
+        )
+    except Exception as e:
+        logger.error(f"Ошибка уведомления админа: {e}")
+
+# ===================== АДМИН: ЧАТ =====================
 @dp.callback_query(F.data.startswith("start_chat_"))
 async def admin_start_chat(callback: types.CallbackQuery):
     if str(callback.from_user.id) != str(ADMIN_ID):
@@ -1034,7 +1505,6 @@ async def admin_start_chat(callback: types.CallbackQuery):
                 f"👤 {ADMIN_USERNAME} готов помочь с вашим заказом.\n\n"
                 f"📋 ID заказа: `{order_id}`\n\n"
                 f"💬 Теперь вы можете общаться с администратором напрямую.\n"
-                f"Просто отправьте сообщение в этот чат.\n\n"
                 f"⚠️ Во время чата вы можете только отправлять сообщения.",
                 parse_mode="Markdown",
                 reply_markup=get_chat_keyboard()
@@ -1043,13 +1513,10 @@ async def admin_start_chat(callback: types.CallbackQuery):
             logger.error(f"Ошибка уведомления пользователя: {e}")
         
         await callback.message.edit_text(
-            f"{callback.message.text}\n\n✅ **ЧАТ АКТИВИРОВАН**\n⏰ {datetime.now().strftime('%H:%M:%S')}\n\n"
-            f"Все сообщения пользователя будут пересылаться вам.\n\n"
-            f"📌 **Для завершения чата используйте кнопку ниже:**",
+            f"{callback.message.text}\n\n✅ **ЧАТ АКТИВИРОВАН**\n⏰ {datetime.now().strftime('%H:%M:%S')}",
             parse_mode="Markdown"
         )
         
-        # Отправляем админу кнопку для завершения чата
         await bot.send_message(
             ADMIN_ID,
             f"💬 **Активный чат** с пользователем {order['user_name']}\n"
@@ -1077,7 +1544,6 @@ async def admin_end_chat_confirm(callback: types.CallbackQuery, state: FSMContex
         user_id = parts[2]
         order_id = parts[3]
         
-        # Сохраняем данные для подтверждения
         await state.update_data(
             end_chat_user_id=user_id,
             end_chat_order_id=order_id
@@ -1110,17 +1576,14 @@ async def process_chat_end_confirm(message: types.Message, state: FSMContext):
     order_id = data.get('end_chat_order_id')
     
     if message.text == "✅ Да, завершить чат":
-        # Завершаем чат
         if user_id in active_chats:
             chat_info = active_chats.pop(user_id)
             
-            # Обновляем статус заказа
             if order_id in orders_subs:
                 orders_subs[order_id]['status'] = "completed"
                 orders_subs[order_id]['completed_at'] = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
                 save_data(orders_subs, ORDERS_SUBS_FILE)
             
-            # Уведомляем пользователя
             try:
                 await bot.send_message(
                     user_id,
@@ -1133,7 +1596,6 @@ async def process_chat_end_confirm(message: types.Message, state: FSMContext):
                     reply_markup=get_main_keyboard()
                 )
                 
-                # Предлагаем оставить отзыв
                 await bot.send_message(
                     user_id,
                     "📝 **Оставить отзыв?**",
@@ -1181,8 +1643,7 @@ async def admin_reject_sub(callback: types.CallbackQuery):
                     order['user_id'],
                     f"❌ **Заказ отклонен**\n\n"
                     f"📋 ID заказа: `{order_id}`\n"
-                    f"👤 Администратор: {ADMIN_USERNAME}\n\n"
-                    f"📞 По вопросам обращайтесь к администратору"
+                    f"👤 Администратор: {ADMIN_USERNAME}"
                 )
             except:
                 pass
@@ -1195,28 +1656,26 @@ async def admin_reject_sub(callback: types.CallbackQuery):
         logger.error(f"Ошибка в admin_reject_sub: {e}")
         await callback.answer("❌ Произошла ошибка")
 
-# ===================== ПЕРЕСЫЛКА СООБЩЕНИЙ В ЧАТЕ =====================
+# ===================== ПЕРЕСЫЛКА СООБЩЕНИЙ =====================
 @dp.message(F.text | F.photo | F.document)
 async def forward_messages(message: types.Message, state: FSMContext):
-    """Пересылает сообщения между пользователем и админом в активном чате"""
     try:
         user_id = str(message.from_user.id)
         
-        # Проверяем, находится ли пользователь в состоянии подтверждения завершения чата
         current_state = await state.get_state()
         if current_state == UserStates.waiting_chat_end_confirm and user_id == str(ADMIN_ID):
-            # Админ в состоянии подтверждения - обрабатываем выше
             return
         
-        # ========== ПОЛЬЗОВАТЕЛЬ -> АДМИН ==========
+        # ПОЛЬЗОВАТЕЛЬ -> АДМИН
         if user_id != str(ADMIN_ID) and user_id in active_chats:
             chat_info = active_chats[user_id]
             
-            # ПОКУПАТЕЛЬ НЕ МОЖЕТ НИЧЕГО КРОМЕ ТЕКСТА И ФОТО
             # БЛОКИРУЕМ ВСЕ КОМАНДЫ
-            if message.text in ["/start", "/chat", "/endchat", "💰 Мой баланс", "💸 Вывести голду", 
+            blocked_commands = ["/start", "/chat", "/endchat", "💰 Мой баланс", "💸 Вывести голду", 
                                "📋 Мои заказы", "🆘 Поддержка", "🟡 Купить голду", "🎫 Купить BP",
-                               "⭐️ Telegram Stars", "📅 Telegram Premium", "🏠 Главное меню"]:
+                               "⭐️ Telegram Stars", "📅 Telegram Premium"]
+            
+            if message.text in blocked_commands:
                 await message.answer(
                     "❌ Во время чата с администратором нельзя использовать команды.\n"
                     "Вы можете только отправлять сообщения.",
@@ -1227,15 +1686,12 @@ async def forward_messages(message: types.Message, state: FSMContext):
             if message.text == "🏠 Главное меню":
                 await message.answer(
                     "🏠 **Главное меню**\n\n"
-                    "💬 Вы все еще в чате с администратором!\n"
-                    "Ваши сообщения продолжают пересылаться.\n\n"
-                    "📌 Чтобы вернуться в чат - просто напишите сообщение.",
+                    "💬 Вы все еще в чате с администратором!",
                     parse_mode="Markdown",
                     reply_markup=get_chat_keyboard()
                 )
                 return
             
-            # Пересылаем ТОЛЬКО текст и фото - всё остальное игнорируем
             try:
                 if message.text:
                     await bot.send_message(
@@ -1278,17 +1734,13 @@ async def forward_messages(message: types.Message, state: FSMContext):
                     )
                     await message.answer("✅ Документ отправлен администратору!")
                 
-                else:
-                    await message.answer("❌ Можно отправлять только текст, фото или документы.")
-                
             except Exception as e:
                 logger.error(f"Ошибка пересылки сообщения: {e}")
-                await message.answer("❌ Не удалось отправить сообщение администратору")
+                await message.answer("❌ Не удалось отправить сообщение")
         
-        # ========== АДМИН -> ПОЛЬЗОВАТЕЛЬ ==========
+        # АДМИН -> ПОЛЬЗОВАТЕЛЬ
         elif user_id == str(ADMIN_ID):
             
-            # 1️⃣ ЕСЛИ АДМИН ОТВЕЧАЕТ НА СООБЩЕНИЕ
             if message.reply_to_message:
                 reply_text = message.reply_to_message.text or message.reply_to_message.caption or ""
                 user_id_match = re.search(r'🆔 `(\d+)`', reply_text)
@@ -1322,15 +1774,14 @@ async def forward_messages(message: types.Message, state: FSMContext):
                                     caption=f"💬 **Ответ администратора:**\n\n{message.caption or ''}",
                                     parse_mode="Markdown"
                                 )
-                                await message.answer("✅ Документ отправлен пользователю!")
+                                await message.answer("✅ Документ отправлено пользователю!")
                             
                         except Exception as e:
-                            logger.error(f"Ошибка отправки ответа пользователю: {e}")
-                            await message.answer("❌ Не удалось отправить сообщение пользователю")
+                            logger.error(f"Ошибка отправки ответа: {e}")
+                            await message.answer("❌ Не удалось отправить сообщение")
                     else:
                         await message.answer("❌ Чат с этим пользователем не активен")
             
-            # 2️⃣ ЕСЛИ АДМИН ПИШЕТ ПРОСТО ТЕКСТ - ПОКАЗЫВАЕМ ИНСТРУКЦИЮ
             elif message.text and message.text not in ["❌ Отмена", "🏠 Главное меню"]:
                 if active_chats:
                     chat_list = "📋 **Активные чаты:**\n\n"
@@ -1345,13 +1796,11 @@ async def forward_messages(message: types.Message, state: FSMContext):
                         chat_list += f"📋 Заказ: `{chat_info['order_id']}`\n\n"
                     
                     chat_list += "💡 **Чтобы написать пользователю:**\n"
-                    chat_list += "1️⃣ Нажмите «Ответить» на его сообщение\n"
-                    chat_list += "2️⃣ Или используйте кнопку «Завершить заказ» в чате\n\n"
+                    chat_list += "1️⃣ Нажмите «Ответить» на его сообщение\n\n"
                     chat_list += "📌 **Для завершения чата используйте кнопку ниже**"
                     
                     await message.answer(chat_list, parse_mode="Markdown")
                     
-                    # Показываем кнопку завершения чата
                     await message.answer(
                         "🔚 **Завершить чат?**",
                         reply_markup=InlineKeyboardMarkup(inline_keyboard=[
@@ -1366,7 +1815,6 @@ async def forward_messages(message: types.Message, state: FSMContext):
 
 @dp.callback_query(F.data == "show_end_chat_menu")
 async def show_end_chat_menu(callback: types.CallbackQuery):
-    """Показывает меню выбора чата для завершения"""
     if str(callback.from_user.id) != str(ADMIN_ID):
         await callback.answer("❌ Нет доступа!")
         return
@@ -1376,7 +1824,6 @@ async def show_end_chat_menu(callback: types.CallbackQuery):
         await callback.answer()
         return
     
-    # Создаем кнопки для каждого активного чата
     keyboard = []
     for uid, chat_info in active_chats.items():
         user_info = users.get(uid, {})
@@ -1401,11 +1848,9 @@ async def show_end_chat_menu(callback: types.CallbackQuery):
 async def cancel_handler(message: types.Message, state: FSMContext):
     user_id = str(message.from_user.id)
     
-    # Проверяем, не в чате ли пользователь
     if user_id in active_chats and user_id != str(ADMIN_ID):
         await message.answer(
-            "❌ Во время чата с администратором нельзя использовать команды.\n"
-            "Вы можете только отправлять сообщения.",
+            "❌ Во время чата с администратором нельзя использовать команды.",
             reply_markup=get_chat_keyboard()
         )
         return
@@ -1422,13 +1867,10 @@ async def cancel_handler(message: types.Message, state: FSMContext):
 async def main_menu_handler(message: types.Message, state: FSMContext):
     user_id = str(message.from_user.id)
     
-    # Проверяем, не в чате ли пользователь
     if user_id in active_chats and user_id != str(ADMIN_ID):
         await message.answer(
             "🏠 **Главное меню**\n\n"
-            "💬 Вы все еще в чате с администратором!\n"
-            "Ваши сообщения продолжают пересылаться.\n\n"
-            "📌 Чтобы вернуться в чат - просто напишите сообщение.",
+            "💬 Вы все еще в чате с администратором!",
             parse_mode="Markdown",
             reply_markup=get_chat_keyboard()
         )
@@ -1439,17 +1881,13 @@ async def main_menu_handler(message: types.Message, state: FSMContext):
 
 @dp.message()
 async def handle_unknown(message: types.Message, state: FSMContext):
-    """Обработка неизвестных сообщений"""
     user_id = str(message.from_user.id)
     
-    # Проверяем, не в чате ли пользователь
     if user_id in active_chats and user_id != str(ADMIN_ID):
-        # Покупатель в чате - перенаправляем сообщение
         await forward_messages(message, state)
         return
     
     if user_id == str(ADMIN_ID):
-        # Админ - проверяем, может он хочет ответить в чат
         await forward_messages(message, state)
         return
     
@@ -1460,9 +1898,8 @@ async def handle_unknown(message: types.Message, state: FSMContext):
             reply_markup=get_main_keyboard()
         )
 
-# ===================== ЗАПУСК БОТА =====================
+# ===================== ЗАПУСК =====================
 async def main():
-    """Основная функция запуска бота"""
     logger.info("🚀 Запускаю Gold Bot...")
     
     for file in [USERS_FILE, ORDERS_GOLD_FILE, ORDERS_BP_FILE, 
@@ -1474,13 +1911,11 @@ async def main():
     try:
         await bot.delete_webhook(drop_pending_updates=True)
         logger.info("✅ Webhook удален")
-        
         await dp.start_polling(bot)
     except Exception as e:
         logger.error(f"❌ Ошибка запуска бота: {e}")
         raise e
 
-# ===================== ЗАПУСК ВСЕГО =====================
 if __name__ == "__main__":
     try:
         print("=" * 50)
