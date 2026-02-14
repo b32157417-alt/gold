@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+#!/usr/bin/env python3#!/usr/bin/env python3
 """ 
 GOLD BOT - ИСПРАВЛЕННАЯ ВЕРСИЯ
 ✅ Все кнопки работают
@@ -338,11 +338,17 @@ def get_username_confirm_keyboard():
         resize_keyboard=True
     )
 
-def get_chat_keyboard():
+# ========== КЛАВИАТУРЫ ДЛЯ ЧАТА ==========
+def get_chat_keyboard_for_user():
+    """Клавиатура для пользователя в чате - только Главное меню"""
     return ReplyKeyboardMarkup(
         keyboard=[[KeyboardButton(text="🏠 Главное меню")]],
         resize_keyboard=True
     )
+
+def get_chat_keyboard_for_admin():
+    """Клавиатура для админа в чате - обычная клавиатура"""
+    return get_main_keyboard()
 
 def get_chat_end_confirm_keyboard():
     return ReplyKeyboardMarkup(
@@ -407,11 +413,12 @@ async def start_cmd(message: types.Message):
     user_id = str(message.from_user.id)
     
     if user_id in active_chats:
+        # Пользователь в чате - даем специальную клавиатуру
         await message.answer(
             "💬 **Вы находитесь в активном чате с администратором!**\n\n"
             "Вы можете только отправлять сообщения.",
             parse_mode="Markdown",
-            reply_markup=get_chat_keyboard()
+            reply_markup=get_chat_keyboard_for_user()
         )
         return
     
@@ -452,7 +459,7 @@ async def show_balance(message: types.Message):
     if user_id in active_chats:
         await message.answer(
             "❌ Во время чата с администратором нельзя использовать команды.",
-            reply_markup=get_chat_keyboard()
+            reply_markup=get_chat_keyboard_for_user()
         )
         return
     
@@ -467,7 +474,7 @@ async def withdraw_start(message: types.Message, state: FSMContext):
     if user_id in active_chats:
         await message.answer(
             "❌ Во время чата с администратором нельзя использовать команды.",
-            reply_markup=get_chat_keyboard()
+            reply_markup=get_chat_keyboard_for_user()
         )
         return
     
@@ -498,7 +505,7 @@ async def support_cmd(message: types.Message):
     if user_id in active_chats:
         await message.answer(
             "❌ Во время чата с администратором нельзя использовать команды.",
-            reply_markup=get_chat_keyboard()
+            reply_markup=get_chat_keyboard_for_user()
         )
         return
     
@@ -534,7 +541,7 @@ async def my_orders_cmd(message: types.Message):
     if user_id in active_chats:
         await message.answer(
             "❌ Во время чата с администратором нельзя использовать команды.",
-            reply_markup=get_chat_keyboard()
+            reply_markup=get_chat_keyboard_for_user()
         )
         return
     
@@ -588,7 +595,7 @@ async def buy_gold_start(message: types.Message, state: FSMContext):
     if user_id in active_chats:
         await message.answer(
             "❌ Во время чата с администратором нельзя использовать команды.",
-            reply_markup=get_chat_keyboard()
+            reply_markup=get_chat_keyboard_for_user()
         )
         return
     
@@ -641,7 +648,7 @@ async def buy_bp_start(message: types.Message, state: FSMContext):
     if user_id in active_chats:
         await message.answer(
             "❌ Во время чата с администратором нельзя использовать команды.",
-            reply_markup=get_chat_keyboard()
+            reply_markup=get_chat_keyboard_for_user()
         )
         return
     
@@ -719,7 +726,7 @@ async def buy_stars_start(message: types.Message, state: FSMContext):
     if user_id in active_chats:
         await message.answer(
             "❌ Во время чата с администратором нельзя использовать команды.",
-            reply_markup=get_chat_keyboard()
+            reply_markup=get_chat_keyboard_for_user()
         )
         return
     
@@ -801,7 +808,7 @@ async def buy_premium_start(message: types.Message, state: FSMContext):
     if user_id in active_chats:
         await message.answer(
             "❌ Во время чата с администратором нельзя использовать команды.",
-            reply_markup=get_chat_keyboard()
+            reply_markup=get_chat_keyboard_for_user()
         )
         return
     
@@ -1507,7 +1514,7 @@ async def admin_start_chat(callback: types.CallbackQuery):
                 f"💬 Теперь вы можете общаться с администратором напрямую.\n"
                 f"⚠️ Во время чата вы можете только отправлять сообщения.",
                 parse_mode="Markdown",
-                reply_markup=get_chat_keyboard()
+                reply_markup=get_chat_keyboard_for_user()  # Специальная клавиатура для пользователя
             )
         except Exception as e:
             logger.error(f"Ошибка уведомления пользователя: {e}")
@@ -1517,6 +1524,7 @@ async def admin_start_chat(callback: types.CallbackQuery):
             parse_mode="Markdown"
         )
         
+        # Отправляем админу обычную клавиатуру
         await bot.send_message(
             ADMIN_ID,
             f"💬 **Активный чат** с пользователем {order['user_name']}\n"
@@ -1593,7 +1601,7 @@ async def process_chat_end_confirm(message: types.Message, state: FSMContext):
                     f"Вы можете продолжить покупки в главном меню.\n\n"
                     f"🙏 **Пожалуйста, оставьте отзыв!**",
                     parse_mode="Markdown",
-                    reply_markup=get_main_keyboard()
+                    reply_markup=get_main_keyboard()  # Возвращаем обычную клавиатуру
                 )
                 
                 await bot.send_message(
@@ -1618,7 +1626,7 @@ async def process_chat_end_confirm(message: types.Message, state: FSMContext):
         await message.answer(
             "✅ Продолжаем общение с пользователем.\n"
             "Все сообщения будут пересылаться.",
-            reply_markup=get_chat_keyboard()
+            reply_markup=get_main_keyboard()  # У админа обычная клавиатура
         )
     
     await state.clear()
@@ -1679,7 +1687,7 @@ async def forward_messages(message: types.Message, state: FSMContext):
                 await message.answer(
                     "❌ Во время чата с администратором нельзя использовать команды.\n"
                     "Вы можете только отправлять сообщения.",
-                    reply_markup=get_chat_keyboard()
+                    reply_markup=get_chat_keyboard_for_user()
                 )
                 return
             
@@ -1688,7 +1696,7 @@ async def forward_messages(message: types.Message, state: FSMContext):
                     "🏠 **Главное меню**\n\n"
                     "💬 Вы все еще в чате с администратором!",
                     parse_mode="Markdown",
-                    reply_markup=get_chat_keyboard()
+                    reply_markup=get_chat_keyboard_for_user()
                 )
                 return
             
@@ -1851,7 +1859,7 @@ async def cancel_handler(message: types.Message, state: FSMContext):
     if user_id in active_chats and user_id != str(ADMIN_ID):
         await message.answer(
             "❌ Во время чата с администратором нельзя использовать команды.",
-            reply_markup=get_chat_keyboard()
+            reply_markup=get_chat_keyboard_for_user()
         )
         return
     
@@ -1872,7 +1880,7 @@ async def main_menu_handler(message: types.Message, state: FSMContext):
             "🏠 **Главное меню**\n\n"
             "💬 Вы все еще в чате с администратором!",
             parse_mode="Markdown",
-            reply_markup=get_chat_keyboard()
+            reply_markup=get_chat_keyboard_for_user()
         )
         return
     
